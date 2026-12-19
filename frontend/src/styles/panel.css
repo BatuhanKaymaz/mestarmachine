@@ -1,0 +1,61 @@
+:root{--ink:#1d2329;--muted:#5a646e;--line:#d9dee3;--soft:#f3f5f6;--accent:#0b5394;--danger:#a4262c;--ok:#1e6b3a;--warn:#8a5300;--r:3px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:15px/1.5 "IBM Plex Sans",Inter,"Segoe UI",system-ui,sans-serif;color:var(--ink);background:var(--soft)}
+a{color:var(--accent);text-decoration:none}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.shell{display:grid;min-height:100vh;grid-template-rows:auto 1fr}
+.side{background:var(--ink);color:#fff;display:flex;flex-wrap:wrap;gap:4px;padding:12px}
+.side b{width:100%;padding:6px 12px 12px;letter-spacing:.04em}
+.side a{color:#c9d0d6;padding:8px 12px;border-left:3px solid transparent}
+.side a[aria-current]{color:#fff;background:#2e363e;border-color:#6aa6dc}
+main{padding:24px 20px;min-width:0}
+@media(min-width:900px){.shell{grid-template-columns:220px 1fr;grid-template-rows:none}.side{flex-direction:column;flex-wrap:nowrap}}
+h1{font-size:24px;font-weight:600}
+h2{font-size:17px;font-weight:600;margin-bottom:14px}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px}
+.box{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:20px;margin-bottom:16px}
+.box.flush{padding:0;overflow-x:auto}
+.btn{display:inline-block;background:var(--accent);color:#fff;border:1px solid var(--accent);border-radius:var(--r);padding:8px 16px;font:inherit;font-weight:500;cursor:pointer}
+.btn.ghost{background:#fff;color:var(--accent)}
+.btn.small{padding:3px 10px;font-size:13px}
+.btn.danger{background:#fff;color:var(--danger);border-color:var(--danger)}
+table{width:100%;border-collapse:collapse;white-space:nowrap}
+th,td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--line)}
+th{font-weight:500;font-size:13px;color:var(--muted)}
+tr:last-child td{border-bottom:0}
+.code{font-family:ui-monospace,Consolas,monospace;font-size:13px}
+.tag{display:inline-block;font-size:12px;border:1px solid currentColor;border-radius:var(--r);padding:0 7px}
+.ok{color:var(--ok)}.warn{color:var(--warn)}.muted{color:var(--muted)}
+input,select,textarea{font:inherit;width:100%;border:1px solid #9aa4ad;border-radius:var(--r);padding:8px 10px;background:#fff}
+input[type=checkbox]{width:auto;margin-right:8px}
+label{display:block;font-size:13px;font-weight:500;margin-bottom:4px}
+.f{margin-bottom:14px}
+.cols{display:grid;gap:16px;align-items:start}
+.two{display:grid;gap:0 14px}
+@media(min-width:1100px){.cols{grid-template-columns:minmax(0,1fr) 320px}}
+@media(min-width:640px){.two{grid-template-columns:1fr 1fr}}
+.stats{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));margin-bottom:16px}
+.stats .box{margin:0}
+.stats b{display:block;font:600 28px ui-monospace,Consolas,monospace}
+.tabs{display:flex;border-bottom:1px solid var(--line);margin-bottom:16px}
+.tabs button{font:inherit;background:none;border:0;border-bottom:3px solid transparent;padding:8px 18px;cursor:pointer}
+.tabs button[aria-selected=true]{border-color:var(--accent);font-weight:600}
+.imgs{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
+.ph{aspect-ratio:4/3;background:repeating-linear-gradient(45deg,#e9ecef 0 10px,#e4e8eb 10px 20px);display:grid;place-items:center;font-size:12px}
+.drop{border:2px dashed #9aa4ad;border-radius:var(--r);padding:20px;text-align:center;margin-top:12px}
+.spec{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;margin-bottom:8px}
+.login{max-width:360px;margin:12vh auto;padding:24px}
+.narrow{max-width:420px}
+.search{max-width:320px}
+.imgs img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
+.gap-left{margin-left:12px}
+.error{color:var(--danger)}
+.notice{border-left:4px solid var(--warn)}
+.big-code{font:600 22px ui-monospace,Consolas,monospace;margin:8px 0;user-select:all}
+.imgs input{margin:4px 0;font-size:13px}
+.row{display:flex;gap:6px;flex-wrap:wrap}
+.btn:disabled{opacity:.45;cursor:default}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700}
+.brand svg{flex:none}
+@media(max-width:639px){main{padding:16px 12px}.side b{padding-bottom:4px}.side a{padding:6px 10px}.spec{grid-template-columns:1fr auto}.spec input:first-child{grid-column:1/-1}}
+.side .brand svg{background:#fff;border-radius:3px;padding:3px;box-sizing:content-box}

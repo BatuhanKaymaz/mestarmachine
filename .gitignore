@@ -1,0 +1,13 @@
+.env
+.env.*
+!.env.example
+!.env.development
+node_modules/
+dist/
+.next/
+.mock-data/
+uploads/
+generated/
+backups/
+*.tsbuildinfo
+next-env.d.ts

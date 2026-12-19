@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MestarMachine | Simit yapma makinesi</title>
+<style>
+:root{--ink:#1d2329;--muted:#5a646e;--line:#d9dee3;--soft:#f3f5f6;--accent:#0b5394;--accent-d:#083e70;--r:3px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:16px/1.55 "IBM Plex Sans",Inter,"Segoe UI",system-ui,sans-serif;color:var(--ink);background:#fff}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1200px;margin:0 auto;padding:0 20px}
+header{border-bottom:1px solid var(--line)}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:12px 32px;padding-top:16px;padding-bottom:16px}
+.logo{font-weight:700;letter-spacing:.04em;font-size:18px;border-left:6px solid var(--accent);padding-left:10px}
+nav{display:flex;flex-wrap:wrap;gap:24px;margin-right:auto}
+nav a{color:var(--muted);padding:4px 0;border-bottom:2px solid transparent}
+nav a[aria-current]{color:var(--ink);border-color:var(--accent)}
+.lang button{font:inherit;font-size:14px;border:1px solid var(--line);background:#fff;padding:3px 10px;cursor:pointer}
+.lang button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+h1{font-size:clamp(28px,4.5vw,44px);line-height:1.15;font-weight:600}
+h2{font-size:24px;font-weight:600}
+h3{font-size:17px;font-weight:600}
+.muted{color:var(--muted)}
+.btn{display:inline-block;background:var(--accent);color:#fff;border:1px solid var(--accent);border-radius:var(--r);padding:11px 22px;font:inherit;font-weight:500;cursor:pointer}
+.btn:hover{background:var(--accent-d)}
+.btn.ghost{background:#fff;color:var(--accent)}
+.ph{background:repeating-linear-gradient(45deg,#e9ecef 0 12px,#e4e8eb 12px 24px);display:grid;place-items:center;color:#4d565f;font-size:13px;aspect-ratio:4/3;text-align:center;padding:8px}
+section{padding:56px 0;border-bottom:1px solid var(--line)}
+.head{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin-bottom:24px}
+.more{color:var(--accent);font-weight:500}
+.grid{display:grid;gap:20px}
+.card{border:1px solid var(--line);border-radius:var(--r);display:block}
+.card:hover{border-color:var(--ink)}
+.card div:last-child{padding:14px 16px;border-top:1px solid var(--line)}
+.code{font:13px ui-monospace,"IBM Plex Mono",Consolas,monospace;color:var(--muted)}
+.hero{padding:0}
+.hero .wrap{display:grid;gap:32px;padding-top:48px;padding-bottom:48px;align-items:center}
+.hero p{margin:18px 0 28px;font-size:18px;color:var(--muted);max-width:46ch}
+.actions{display:flex;flex-wrap:wrap;gap:12px}
+.facts{background:var(--soft);padding:0}
+.facts .wrap{display:grid;grid-template-columns:1fr 1fr}
+.fact{padding:28px 16px}
+.fact b{display:block;font:600 28px ui-monospace,Consolas,monospace}
+.cats a{border-top:2px solid var(--ink);padding:14px 0 6px;display:block}
+.cats a:hover{border-color:var(--accent)}
+.cta{background:var(--ink);color:#fff;border:0}
+.cta .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:20px;align-items:center}
+.cta .btn{border-color:#fff}
+.page-title{padding:36px 0;background:var(--soft)}
+.crumb{font-size:14px;color:var(--muted);margin-bottom:8px}
+.layout,.detail,.contact{display:grid;gap:32px;align-items:start}
+aside button{display:block;width:100%;text-align:left;font:inherit;background:none;border:0;border-bottom:1px solid var(--line);padding:10px 0;cursor:pointer}
+aside button[aria-pressed=true]{font-weight:600;color:var(--accent)}
+input{font:inherit;width:100%;border:1px solid #9aa4ad;border-radius:var(--r);padding:10px 12px}
+.thumbs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+table{width:100%;border-collapse:collapse;margin-top:12px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line)}
+th{font-weight:400;color:var(--muted);width:45%}
+td{font-family:ui-monospace,Consolas,monospace;font-variant-numeric:tabular-nums}
+tr:nth-child(odd){background:var(--soft)}
+footer{padding:36px 0;font-size:14px;color:var(--muted)}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px}
+@media(min-width:640px){.g4,.g3{grid-template-columns:1fr 1fr}}
+@media(min-width:960px){
+.hero .wrap{grid-template-columns:5fr 7fr;padding-top:72px;padding-bottom:72px}
+.g4{grid-template-columns:repeat(4,1fr)}.g3{grid-template-columns:repeat(3,1fr)}
+.facts .wrap{grid-template-columns:repeat(4,1fr)}
+.fact+.fact{border-left:1px solid var(--line)}
+.layout{grid-template-columns:240px 1fr}
+.detail{grid-template-columns:7fr 5fr}
+.contact{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap bar">
+  <a class="logo" href="#home">MestarMachine</a>
+  <nav id="nav"></nav>
+  <div class="lang" role="group" aria-label="Dil / Language"><button data-lang="tr">TR</button><button data-lang="en">EN</button></div>
+</div></header>
+<main id="main"></main>
+<footer><div class="wrap" id="foot"></div></footer>
+<script>
+const T={
+tr:{home:"Ana sayfa",machine:"Simit makinesi",corporate:"Kurumsal",contact:"İletişim",
+hero:"Simit yapma makinesi",lead:"Fırınlar ve simit üreticileri için. Makineyi inceleyin, teklif için bizi arayın.",
+see:"Makineyi incele",quote:"Teklif iste",call:"Hemen ara",photo:"Makine fotoğrafı",
+summary:"Makinenin ne yaptığını ve öne çıkan özelliğini anlatan kısa özet buraya gelecek.",desc:"Açıklama",descT:"Makinenin ayrıntılı açıklaması: çalışma şekli, hangi işletmelere uygun olduğu, bakım ve temizlik.",
+specs:"Teknik özellikler",spec:["Kapasite (adet/saat)","Simit gramajı (g)","Güç (kW)","Voltaj","Ölçüler (mm)","Ağırlık (kg)"],
+about:"Hakkımızda",aboutT:"MestarMachine'i anlatan kısa metin buraya gelecek.",
+ctaT:"Fiyat ve teslimat bilgisi için bize ulaşın",email:"E-posta",phone:"Telefon",soon:"Eklenecek",subject:"Teklif isteği: Simit yapma makinesi",note:"Tasarım taslağı. Fotoğraflar ve teknik değerler henüz eklenmedi."},
+en:{home:"Home",machine:"Simit machine",corporate:"Company",contact:"Contact",
+hero:"Simit making machine",lead:"For bakeries and simit producers. See the machine and call us for a quote.",
+see:"See the machine",quote:"Request a quote",call:"Call now",photo:"Machine photo",
+summary:"A short summary of what the machine does and what sets it apart goes here.",desc:"Description",descT:"Detailed description of the machine: how it works, which businesses it suits, maintenance and cleaning.",
+specs:"Technical specifications",spec:["Capacity (pcs/hour)","Simit weight (g)","Power (kW)","Voltage","Dimensions (mm)","Weight (kg)"],
+about:"About us",aboutT:"A short text about MestarMachine goes here.",
+ctaT:"Contact us for price and delivery details",email:"Email",phone:"Phone",soon:"Coming soon",subject:"Quote request: Simit making machine",note:"Design mockup. Photos and technical values are not added yet."}
+};
+const PHONE="0505 016 61 16", TEL="tel:+905050166116", MAIL="";
+let lang="tr";
+const t=()=>T[lang];
+const ph=(s,style="")=>`<div class="ph" style="${style}">${s}</div>`;
+const title=h=>`<section class="page-title"><div class="wrap"><p class="crumb"><a href="#home">${t().home}</a> / ${h}</p><h1>${h}</h1></div></section>`;
+const cta=()=>`<section class="cta"><div class="wrap"><h2>${t().ctaT}</h2><a class="btn" href="${TEL}">${PHONE}</a></div></section>`;
+const specs=()=>`<table>${t().spec.map(k=>`<tr><th scope="row">${k}</th><td>—</td></tr>`).join("")}</table>`;
+
+function home(){const s=t();return `
+<section class="hero"><div class="wrap"><div><h1>${s.hero}</h1><p>${s.lead}</p>
+<div class="actions"><a class="btn" href="#machine">${s.see}</a><a class="btn ghost" href="${TEL}">${s.call}</a></div></div>${ph(s.photo,"aspect-ratio:16/10")}</div></section>
+<section><div class="wrap contact"><div><h2>${s.specs}</h2>${specs()}</div><div><h2>${s.desc}</h2><p class="muted" style="margin-top:12px">${s.descT}</p></div></div></section>`+cta()}
+
+function machine(){const s=t();return title(s.hero)+`
+<section><div class="wrap detail"><div>${ph(s.photo)}<div class="thumbs">${ph("1")}${ph("2")}${ph("3")}${ph("4")}</div></div>
+<div><p style="font-size:18px;margin-bottom:20px">${s.summary}</p><a class="btn" href="#contact">${s.quote}</a>
+<h2 style="margin-top:36px">${s.specs}</h2>${specs()}</div></div></section>
+<section><div class="wrap"><h2>${s.desc}</h2><p style="max-width:70ch;margin-top:12px">${s.descT}</p></div></section>`}
+
+function corporate(){const s=t();return title(s.corporate)+`<section><div class="wrap contact"><div><h2>${s.about}</h2><p class="muted" style="margin-top:12px">${s.aboutT}</p></div>${ph(s.photo,"aspect-ratio:16/9")}</div></section>`+cta()}
+
+function contact(){const s=t();const row=(k,v)=>`<tr><th scope="row">${k}</th><td>${v}</td></tr>`;
+const mail=MAIL?`<a class="more" href="mailto:${MAIL}?subject=${encodeURIComponent(s.subject)}">${MAIL}</a>`:s.soon;
+return title(s.contact)+`<section><div class="wrap"><div style="max-width:720px"><h2>MestarMachine</h2>
+<table>${row(s.phone,`<a class="more" href="${TEL}">${PHONE}</a>`)}${row(s.email,mail)}</table></div></div></section>`}
+
+function render(){
+  const page=location.hash.slice(1)||"home",s=t(),pages={home,machine,corporate,contact};
+  document.documentElement.lang=lang;
+  nav.innerHTML=["home","machine","corporate","contact"].map(k=>`<a href="#${k}" ${k===page?'aria-current="page"':""}>${s[k]}</a>`).join("");
+  main.innerHTML=(pages[page]||home)();
+  foot.innerHTML=`<span>© MestarMachine · <a href="${TEL}">${PHONE}</a></span><span>${s.note}</span>`;
+  document.querySelectorAll("[data-lang]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.lang===lang));
+}
+document.addEventListener("click",e=>{
+  const l=e.target.closest("[data-lang]");
+  if(l){lang=l.dataset.lang;render()}
+});
+addEventListener("hashchange",()=>{render();scrollTo(0,0)});
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,165 @@
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  ADMIN
+  EDITOR
+}
+
+enum Status {
+  DRAFT
+  PUBLISHED
+}
+
+enum Locale {
+  tr
+  en
+}
+
+model User {
+  id                 String         @id @default(uuid()) @db.Uuid
+  username           String         @unique
+  name               String
+  role               Role           @default(EDITOR)
+  passwordHash       String
+  recoveryCodeHash   String?
+  mustChangePassword Boolean        @default(true)
+  isActive           Boolean        @default(true)
+  failedLogins       Int            @default(0)
+  lockedUntil        DateTime?
+  lastLoginAt        DateTime?
+  createdAt          DateTime       @default(now())
+  tokens             RefreshToken[]
+}
+
+model RefreshToken {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @db.Uuid
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  familyId  String    @db.Uuid
+  tokenHash String    @unique
+  expiresAt DateTime
+  revokedAt DateTime?
+  userAgent String?
+  // İlk giriş anı; yenilemelerde taşınır, oturumun en uzun ömrünü sınırlar.
+  sessionStartedAt DateTime @default(now())
+  ip        String?
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
+  @@index([familyId])
+}
+
+model Category {
+  id           String                @id @default(uuid()) @db.Uuid
+  sortOrder    Int                   @default(0)
+  translations CategoryTranslation[]
+  products     Product[]
+}
+
+model CategoryTranslation {
+  categoryId     String   @db.Uuid
+  category       Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  locale         Locale
+  name           String
+  slug           String
+  description    String   @default("")
+  seoTitle       String   @default("")
+  seoDescription String   @default("")
+
+  @@id([categoryId, locale])
+  @@unique([locale, slug])
+}
+
+model Product {
+  id           String               @id @default(uuid()) @db.Uuid
+  code         String
+  status       Status               @default(DRAFT)
+  featured     Boolean              @default(false)
+  sortOrder    Int                  @default(0)
+  categoryId   String               @db.Uuid
+  category     Category             @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  createdAt    DateTime             @default(now())
+  translations ProductTranslation[]
+  images       ProductImage[]
+  specs        ProductSpec[]
+
+  @@index([status, featured])
+  @@index([categoryId])
+  @@index([createdAt])
+}
+
+model ProductTranslation {
+  productId      String  @db.Uuid
+  product        Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  locale         Locale
+  name           String
+  slug           String
+  summary        String  @default("")
+  description    String  @default("")
+  seoTitle       String  @default("")
+  seoDescription String  @default("")
+
+  @@id([productId, locale])
+  @@unique([locale, slug])
+}
+
+model ProductImage {
+  id           String                    @id @default(uuid()) @db.Uuid
+  productId    String                    @db.Uuid
+  product      Product                   @relation(fields: [productId], references: [id], onDelete: Cascade)
+  file         String
+  thumb        String
+  sortOrder    Int                       @default(0)
+  translations ProductImageTranslation[]
+
+  @@index([productId])
+}
+
+model ProductImageTranslation {
+  imageId String       @db.Uuid
+  image   ProductImage @relation(fields: [imageId], references: [id], onDelete: Cascade)
+  locale  Locale
+  alt     String
+
+  @@id([imageId, locale])
+}
+
+model ProductSpec {
+  id           String                   @id @default(uuid()) @db.Uuid
+  productId    String                   @db.Uuid
+  product      Product                  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  sortOrder    Int                      @default(0)
+  translations ProductSpecTranslation[]
+
+  @@index([productId])
+}
+
+model ProductSpecTranslation {
+  specId String      @db.Uuid
+  spec   ProductSpec @relation(fields: [specId], references: [id], onDelete: Cascade)
+  locale Locale
+  label  String
+  value  String
+
+  @@id([specId, locale])
+}
+
+model AuditLog {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String?  @db.Uuid
+  username  String
+  action    String
+  entity    String   @default("—")
+  ip        String   @default("")
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}

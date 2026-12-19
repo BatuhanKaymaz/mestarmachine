@@ -1,0 +1,107 @@
+# Yayın kurulumu. Geliştirme veritabanından ayrıdır (proje adı: mestar-prod).
+name: mestar-prod
+
+x-harden: &harden
+  restart: unless-stopped
+  read_only: true
+  tmpfs: [/tmp]
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  logging: { driver: json-file, options: { max-size: "10m", max-file: "3" } }
+  mem_limit: 768m
+  pids_limit: 200
+
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    networks: [veri]
+    security_opt: ["no-new-privileges:true"]
+    logging: { driver: json-file, options: { max-size: "10m", max-file: "3" } }
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+      POSTGRES_DB: mestar
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./deploy/init-db.sh:/docker-entrypoint-initdb.d/init-db.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d mestar"]
+      interval: 3s
+      retries: 30
+
+  migrate:
+    build: { context: ./backend, target: build }
+    networks: [veri]
+    security_opt: ["no-new-privileges:true"]
+    depends_on: { db: { condition: service_healthy } }
+    command: sh -c "npx prisma migrate deploy && node dist/seed.js"
+    environment:
+      MIGRATE_DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD}@db:5432/mestar
+      DATABASE_URL: postgresql://mestar_app:${APP_DB_PASSWORD}@db:5432/mestar
+      JWT_SECRET: ${JWT_SECRET:?}
+      INTERNAL_API_KEY: ${INTERNAL_API_KEY:?}
+      PUBLIC_ORIGIN: https://${DOMAIN:?}
+      ADMIN_USERNAME: ${ADMIN_USERNAME:?}
+      # Yalnız ilk kurulumda kullanılır; yönetici oluşunca .env içinden silinebilir.
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+
+  api:
+    <<: *harden
+    build: ./backend
+    networks: [veri, ic]
+    depends_on: { migrate: { condition: service_completed_successfully } }
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgresql://mestar_app:${APP_DB_PASSWORD}@db:5432/mestar
+      JWT_SECRET: ${JWT_SECRET}
+      INTERNAL_API_KEY: ${INTERNAL_API_KEY}
+      PUBLIC_ORIGIN: ${PROD_ORIGIN:-https://${DOMAIN}}
+      UPLOAD_DIR: /data/uploads
+    volumes:
+      - uploads:/data/uploads
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4000/api/health').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+      interval: 10s
+      retries: 6
+
+  web:
+    <<: *harden
+    build: ./frontend
+    networks: [ic]
+    depends_on: { api: { condition: service_healthy } }
+    environment:
+      API_URL: http://api:4000
+      INTERNAL_API_KEY: ${INTERNAL_API_KEY}
+      SITE_URL: https://${DOMAIN}
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    networks: [ic, dis]
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]
+    security_opt: ["no-new-privileges:true"]
+    depends_on: [web]
+    environment:
+      DOMAIN: ${DOMAIN}
+    ports:
+      - "${HTTP_PORT:-80}:80"
+      - "${HTTPS_PORT:-443}:443"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    logging: { driver: json-file, options: { max-size: "10m", max-file: "3" } }
+
+# Veritabanına yalnız API erişir; "veri" ve "ic" ağlarının internete çıkışı yoktur.
+networks:
+  veri: { internal: true }
+  ic: { internal: true }
+  dis: {}
+
+volumes:
+  pgdata:
+  uploads:
+  caddy_data:
+  caddy_config:

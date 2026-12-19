@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Yönetim paneli tasarım taslağı</title>
+<style>
+:root{--ink:#1d2329;--muted:#5a646e;--line:#d9dee3;--soft:#f3f5f6;--accent:#0b5394;--danger:#a4262c;--ok:#1e6b3a;--warn:#8a5300;--r:3px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:15px/1.5 "IBM Plex Sans",Inter,"Segoe UI",system-ui,sans-serif;color:var(--ink);background:var(--soft)}
+a{color:var(--accent);text-decoration:none}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.shell{display:grid;min-height:100vh;grid-template-rows:auto 1fr}
+.side{background:var(--ink);color:#fff;display:flex;flex-wrap:wrap;gap:4px;padding:12px}
+.side b{width:100%;padding:6px 12px 12px;letter-spacing:.04em}
+.side a{color:#c9d0d6;padding:8px 12px;border-left:3px solid transparent}
+.side a[aria-current]{color:#fff;background:#2e363e;border-color:#6aa6dc}
+main{padding:24px 20px;min-width:0}
+@media(min-width:900px){.shell{grid-template-columns:220px 1fr;grid-template-rows:none}.side{flex-direction:column;flex-wrap:nowrap}}
+h1{font-size:24px;font-weight:600}
+h2{font-size:17px;font-weight:600;margin-bottom:14px}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px}
+.box{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:20px;margin-bottom:16px}
+.box.flush{padding:0;overflow-x:auto}
+.btn{display:inline-block;background:var(--accent);color:#fff;border:1px solid var(--accent);border-radius:var(--r);padding:8px 16px;font:inherit;font-weight:500;cursor:pointer}
+.btn.ghost{background:#fff;color:var(--accent)}
+.btn.small{padding:3px 10px;font-size:13px}
+.btn.danger{background:#fff;color:var(--danger);border-color:var(--danger)}
+table{width:100%;border-collapse:collapse;white-space:nowrap}
+th,td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--line)}
+th{font-weight:500;font-size:13px;color:var(--muted)}
+tr:last-child td{border-bottom:0}
+.code{font-family:ui-monospace,Consolas,monospace;font-size:13px}
+.tag{display:inline-block;font-size:12px;border:1px solid currentColor;border-radius:var(--r);padding:0 7px}
+.ok{color:var(--ok)}.warn{color:var(--warn)}.muted{color:var(--muted)}
+input,select,textarea{font:inherit;width:100%;border:1px solid #9aa4ad;border-radius:var(--r);padding:8px 10px;background:#fff}
+input[type=checkbox]{width:auto;margin-right:8px}
+label{display:block;font-size:13px;font-weight:500;margin-bottom:4px}
+.f{margin-bottom:14px}
+.cols{display:grid;gap:16px;align-items:start}
+.two{display:grid;gap:0 14px}
+@media(min-width:1100px){.cols{grid-template-columns:minmax(0,1fr) 320px}}
+@media(min-width:640px){.two{grid-template-columns:1fr 1fr}}
+.stats{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));margin-bottom:16px}
+.stats .box{margin:0}
+.stats b{display:block;font:600 28px ui-monospace,Consolas,monospace}
+.tabs{display:flex;border-bottom:1px solid var(--line);margin-bottom:16px}
+.tabs button{font:inherit;background:none;border:0;border-bottom:3px solid transparent;padding:8px 18px;cursor:pointer}
+.tabs button[aria-selected=true]{border-color:var(--accent);font-weight:600}
+.imgs{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
+.ph{aspect-ratio:4/3;background:repeating-linear-gradient(45deg,#e9ecef 0 10px,#e4e8eb 10px 20px);display:grid;place-items:center;font-size:12px}
+.drop{border:2px dashed #9aa4ad;border-radius:var(--r);padding:20px;text-align:center;margin-top:12px}
+.spec{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;margin-bottom:8px}
+.login{max-width:360px;margin:12vh auto;padding:24px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const esc=v=>String(v).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let logged=location.hash.length>1, tab="tr", q="", cur=null, forgot=false;
+const products=[{id:1,code:"MM-01",cat:1,live:true,feat:true,
+  tr:{name:"Simit yapma makinesi",summary:"",desc:"",slug:"simit-yapma-makinesi"},
+  en:{name:"Simit making machine",summary:"",desc:"",slug:"simit-making-machine"},
+  specs:["Kapasite (adet/saat)|Capacity (pcs/hour)","Simit gramajı (g)|Simit weight (g)","Güç (kW)|Power (kW)"].map(x=>({tr:x.split("|")[0],en:x.split("|")[1],vtr:"",ven:""}))}];
+const status=p=>p.live?'<span class="tag ok">Yayında</span>':'<span class="tag muted">Taslak</span>';
+const head=(h,extra="")=>`<div class="head"><h1>${h}</h1>${extra}</div>`;
+const table=(cols,rows)=>`<div class="box flush"><table><thead><tr>${cols.map(c=>`<th>${c}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table></div>`;
+
+const views={
+ozet(){return head("Gösterge paneli")+`<div class="stats">${[["Yayındaki ürün",products.filter(p=>p.live).length],["Taslak",products.filter(p=>!p.live).length],["İngilizcesi eksik",products.filter(p=>!p.en.name).length],["Kategori",1]].map(s=>`<div class="box"><b>${s[1]}</b><span class="muted">${s[0]}</span></div>`).join("")}</div>
+<h2>İngilizcesi eksik ürünler</h2>`+table(["Kod","Ürün","Durum",""],products.filter(p=>!p.en.name).map(p=>`<tr><td class="code">${p.code}</td><td>${esc(p.tr.name)}</td><td>${status(p)}</td><td><a href="#urun-${p.id}">Çeviri ekle</a></td></tr>`).join(""))},
+urunler(){return head("Ürünler",'<a class="btn" href="#urun-yeni">Yeni ürün</a>')+`<div class="f" style="max-width:320px"><input id="q" type="search" placeholder="Ad veya kod ara" aria-label="Ad veya kod ara" value="${esc(q)}"></div><div id="list">${list()}</div>`},
+urun(id){
+  const p=products.find(x=>x.id===+id)||{id:0,code:"",cat:1,live:false,feat:false,tr:{name:"",summary:"",desc:"",slug:""},en:{name:"",summary:"",desc:"",slug:""},specs:[]};
+  if(!cur||cur.id!==p.id){cur=structuredClone(p);tab="tr"}
+  const d=cur[tab],L=tab==="tr"?"Türkçe":"İngilizce";
+  const field=(k,label,rows)=>`<div class="f"><label for="${k}">${label} (${L})</label>${rows?`<textarea id="${k}" data-k="${k}" rows="${rows}">${esc(d[k])}</textarea>`:`<input id="${k}" data-k="${k}" value="${esc(d[k])}">`}</div>`;
+  return head(cur.id?esc(cur.tr.name):"Yeni ürün",'<a href="#urunler">← Ürün listesi</a>')+`<form id="form"><div class="cols"><div>
+  <div class="box"><div class="tabs" role="tablist">${["tr","en"].map(l=>`<button type="button" role="tab" data-tab="${l}" aria-selected="${l===tab}">${l.toUpperCase()}${l==="en"&&!cur.en.name?' <span class="tag warn">eksik</span>':""}</button>`).join("")}</div>
+  ${tab==="en"?'<p class="muted f">İsteğe bağlı. Boş bırakılırsa ürün İngilizce sitede görünmez.</p>':""}
+  ${field("name","Ürün adı")}${field("slug","Adres (slug)")}${field("summary","Özet",2)}${field("desc","Açıklama",6)}</div>
+  <div class="box"><h2>Görseller</h2><div class="imgs">${[1,2,3].map(n=>`<div><div class="ph">Görsel ${n}${n===1?" · kapak":""}</div><button type="button" class="btn ghost small">←</button> <button type="button" class="btn ghost small">→</button> <button type="button" class="btn danger small">Sil</button></div>`).join("")}</div>
+  <div class="drop">Görsel yüklemek için sürükleyin ya da <a href="#" data-noop>dosya seçin</a><br><span class="muted">JPEG, PNG veya WebP · en çok 5 MB</span></div></div>
+  <div class="box"><h2>Teknik özellikler (${L})</h2>${cur.specs.map((s,i)=>`<div class="spec"><input data-spec="${i}" data-f="${tab}" value="${esc(s[tab])}" placeholder="Etiket" aria-label="Etiket"><input data-spec="${i}" data-f="v${tab}" value="${esc(s["v"+tab])}" placeholder="Değer" aria-label="Değer"><button type="button" class="btn danger small" data-del="${i}">Sil</button></div>`).join("")}
+  <button type="button" class="btn ghost small" data-add>Satır ekle</button></div></div>
+  <div><div class="box"><div class="f"><label for="code">Ürün kodu</label><input id="code" class="code" value="${esc(cur.code)}" data-top="code" required></div>
+  <div class="f"><label for="cat">Kategori</label><select id="cat" data-top="cat">${`<option value="1">Simit makineleri</option>`}</select></div>
+  <div class="f"><label><input type="checkbox" data-top="live" ${cur.live?"checked":""}>Yayında</label><label><input type="checkbox" data-top="feat" ${cur.feat?"checked":""}>Ana sayfada öne çıkar</label></div>
+  <button class="btn">Kaydet</button> <span class="muted" id="res" role="status"></span></div></div></div></form>`},
+kategoriler(){return head("Kategoriler")+table(["Sıra","Türkçe ad","İngilizce ad","Ürün",""],`<tr><td>1</td><td>Simit makineleri</td><td>Simit machines</td><td>${products.length}</td><td><button class="btn ghost small">Düzenle</button></td></tr>`)+
+`<div class="box"><h2>Yeni kategori</h2><div class="two"><div class="f"><label>Ad (Türkçe)</label><input></div><div class="f"><label>Ad (İngilizce)</label><input></div></div><button class="btn">Ekle</button></div>`},
+kullanicilar(){return head("Kullanıcılar")+table(["Ad","Kullanıcı adı","Rol","Durum","Son giriş",""],[["Yönetici","yonetici","ADMIN",1,"Bugün 09:12"],["Editör","editor","EDITOR",1,"Dün 16:40"],["Eski kullanıcı","eski","EDITOR",0,"—"]].map(u=>`<tr><td>${u[0]}</td><td>${u[1]}</td><td class="code">${u[2]}</td><td><span class="tag ${u[3]?"ok":"muted"}">${u[3]?"Aktif":"Pasif"}</span></td><td>${u[4]}</td><td>${u[2]==="ADMIN"?"":`<button class="btn ghost small">Parola sıfırla</button> <button class="btn ${u[3]?"danger":"ghost"} small">${u[3]?"Pasifleştir":"Etkinleştir"}</button>`}</td></tr>`).join(""))+
+`<div class="box"><h2>Yeni kullanıcı</h2><div class="two"><div class="f"><label>Ad</label><input></div><div class="f"><label>Kullanıcı adı</label><input autocapitalize="none" autocomplete="off"></div><div class="f"><label>Rol</label><select><option>EDITOR</option><option>ADMIN</option></select></div><div class="f"><label>Geçici parola (en az 12 karakter)</label><input type="password" minlength="12"></div></div><button class="btn">Oluştur</button></div>`},
+gecmis(){return head("İşlem geçmişi")+table(["Zaman","Kullanıcı","İşlem","Kayıt","IP"],[["09:14","Yönetici","Ürün güncellendi","MM-01"],["09:12","Yönetici","Giriş yapıldı","—"],["09:11","—","Başarısız giriş","yonetici"],["Dün 16:52","Editör","Ürün eklendi","MM-01"]].map(a=>`<tr><td>${a[0]}</td><td>${a[1]}</td><td>${a[2]}</td><td class="code">${a[3]}</td><td class="code">203.0.113.10</td></tr>`).join(""))},
+hesap(){return head("Hesabım")+`<div class="box" style="max-width:420px"><h2>Parola değiştir</h2><div class="f"><label>Mevcut parola</label><input type="password"></div><div class="f"><label>Yeni parola (en az 12 karakter)</label><input type="password" minlength="12"></div><button class="btn">Değiştir</button></div><div class="box" style="max-width:420px"><h2>Kurtarma kodu</h2><p class="muted f">Şifrenizi unutursanız bu kodla sıfırlarsınız. Kod yalnız oluşturulduğunda gösterilir; yazıp güvenli bir yerde saklayın.</p><button class="btn ghost">Yeni kod oluştur</button></div>`}
+};
+function list(){const s=q.toLocaleLowerCase("tr");return table(["Kod","Ürün","Kategori","Durum","Öne çıkan","İngilizce",""],products.filter(p=>(p.tr.name+" "+p.code).toLocaleLowerCase("tr").includes(s)).map(p=>`<tr><td class="code">${p.code}</td><td><a href="#urun-${p.id}">${esc(p.tr.name)}</a></td><td>Simit makineleri</td><td>${status(p)}</td><td>${p.feat?"★":""}</td><td>${p.en.name?"Var":'<span class="tag warn">eksik</span>'}</td><td><a class="btn ghost small" href="#urun-${p.id}">Düzenle</a> <button class="btn danger small" data-remove="${p.id}">Sil</button></td></tr>`).join("")||'<tr><td colspan="7">Sonuç bulunamadı.</td></tr>')}
+
+const app=document.getElementById("app");
+function render(){
+  if(!logged&&forgot){app.innerHTML=`<form class="login box" id="reset"><h1 class="f">Şifremi unuttum</h1><div class="f"><label for="ru">Kullanıcı adı</label><input id="ru" autocomplete="username" autocapitalize="none" required></div><div class="f"><label for="rc">Kurtarma kodu</label><input id="rc" class="code" autocomplete="off" placeholder="XXXX-XXXX-XXXX-XXXX" required></div><div class="f"><label for="rp">Yeni parola (en az 12 karakter)</label><input id="rp" type="password" autocomplete="new-password" minlength="12" required></div><button class="btn">Parolayı değiştir</button> <a href="#" data-back style="margin-left:12px">Girişe dön</a><p class="muted" id="res" role="status" style="margin-top:12px">Kodunuz yoksa yöneticiye başvurun.</p></form>`;return}
+  if(!logged){app.innerHTML=`<form class="login box" id="login"><h1 class="f">Yönetim paneli</h1><div class="f"><label for="e">Kullanıcı adı</label><input id="e" autocomplete="username" autocapitalize="none" spellcheck="false" required></div><div class="f"><label for="p">Parola</label><input id="p" type="password" autocomplete="current-password" required></div><button class="btn">Giriş yap</button> <a href="#" data-forgot style="margin-left:12px">Şifremi unuttum</a><p class="muted" style="margin-top:12px">Taslak: herhangi bir değerle girilir, hiçbir yere gönderilmez.</p></form>`;return}
+  const [page,arg]=(location.hash.slice(1)||"ozet").split("-"),view=views[page]?page:"ozet";
+  if(view!=="urun")cur=null;
+  app.innerHTML=`<div class="shell"><nav class="side"><b>MestarMachine</b>${[["ozet","Gösterge paneli"],["urunler","Ürünler"],["kategoriler","Kategoriler"],["kullanicilar","Kullanıcılar"],["gecmis","İşlem geçmişi"],["hesap","Hesabım"]].map(([k,n])=>`<a href="#${k}" ${k===view||(k==="urunler"&&view==="urun")?'aria-current="page"':""}>${n}</a>`).join("")}<a href="#" data-logout>Çıkış</a></nav><main>${views[view](arg)}</main></div>`;
+}
+app.addEventListener("submit",e=>{
+  e.preventDefault();
+  if(e.target.id==="reset"){document.getElementById("res").textContent="Taslak: parola değişti, yeni kurtarma kodunuz bir kez gösterilir.";return}
+  if(e.target.id==="login"){logged=true;location.hash="ozet";render();return}
+  document.getElementById("res").textContent=cur.tr.name?"Taslak: kaydedilmiş gibi.":"Türkçe ürün adı zorunlu.";
+});
+app.addEventListener("input",e=>{
+  const t=e.target;
+  if(t.id==="q"){q=t.value;document.getElementById("list").innerHTML=list()}
+  if(t.dataset.k)cur[tab][t.dataset.k]=t.value;
+  if(t.dataset.spec)cur.specs[t.dataset.spec][t.dataset.f]=t.value;
+  if(t.dataset.top)cur[t.dataset.top]=t.type==="checkbox"?t.checked:t.value;
+});
+app.addEventListener("click",e=>{
+  const t=e.target.closest("[data-tab],[data-add],[data-del],[data-remove],[data-logout],[data-noop],[data-forgot],[data-back]");
+  if(!t)return;
+  const d=t.dataset;
+  if("noop" in d){e.preventDefault();return}
+  if("logout" in d){e.preventDefault();logged=false;history.replaceState(null,"",location.pathname);render();return}
+  if("forgot" in d||"back" in d){e.preventDefault();forgot="forgot" in d;render();return}
+  if(d.tab)tab=d.tab;
+  if("add" in d)cur.specs.push({tr:"",en:"",vtr:"",ven:""});
+  if(d.del)cur.specs.splice(+d.del,1);
+  if(d.remove){if(!confirm("Ürün ve görselleri silinsin mi?"))return;products.splice(products.findIndex(p=>p.id===+d.remove),1)}
+  render();
+});
+addEventListener("hashchange",()=>{if(logged){render();scrollTo(0,0)}});
+render();
+</script>
+</body>
+</html>
