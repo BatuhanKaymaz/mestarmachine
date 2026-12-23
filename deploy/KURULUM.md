@@ -4,6 +4,7 @@
 2. Docker ve Compose kurun; projeyi `/opt/mestar` altına alın.
 3. Alan adının DNS A kaydını sunucu IP'sine yönlendirin.
 4. `.env.example` dosyasını `.env` yapın: tüm sırları **yeni ve rastgele** üretin, `DOMAIN=alanadiniz.com` ekleyin.
+   `SITE_PHONE`, `SITE_TEL` (+90 ile), `SITE_WHATSAPP` (905... biçimi) ve `SITE_EMAIL` alanlarını doldurun; boş kalırsa sitede `xxxxxxx` görünür.
    `ADMIN_USERNAME` için tahmin edilmesi zor bir ad seçin (`admin` olmasın; herkes bu adı deneyip hesabı kilitleyebilir).
 5. `docker compose -f docker-compose.prod.yml up -d --build`
 6. Panele girip yeni parola belirleyin, kurtarma kodunu saklayın.

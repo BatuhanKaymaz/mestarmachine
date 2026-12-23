@@ -74,6 +74,10 @@ services:
       API_URL: http://api:4000
       INTERNAL_API_KEY: ${INTERNAL_API_KEY}
       SITE_URL: https://${DOMAIN}
+      SITE_PHONE: ${SITE_PHONE:-}
+      SITE_TEL: ${SITE_TEL:-}
+      SITE_WHATSAPP: ${SITE_WHATSAPP:-}
+      SITE_EMAIL: ${SITE_EMAIL:-}
 
   caddy:
     image: caddy:2

@@ -1,6 +1,9 @@
 import type { Locale } from "./types";
 
-export const SITE = { name: "MestarMachine", phone: "0505 016 61 16", tel: "tel:+905050166116", whatsapp: "https://wa.me/905050166116", email: "mustafaerenyildiz61@gmail.com" };
+const env = (key: string) => process.env[key] || "xxxxxxx";
+
+// Gerçek iletişim bilgileri depoda tutulmaz; .env dosyasından gelir (SITE_PHONE, SITE_TEL, SITE_WHATSAPP, SITE_EMAIL).
+export const SITE = { name: "MestarMachine", phone: env("SITE_PHONE"), tel: `tel:${env("SITE_TEL")}`, whatsapp: `https://wa.me/${env("SITE_WHATSAPP")}`, email: env("SITE_EMAIL") };
 
 export const SECTIONS = {
   tr: { products: "urunler", contact: "iletisim" },
