@@ -1,7 +1,7 @@
 // İlk kurulum: rastgele sırlarla .env üretir (varsa dokunmaz) ve paketleri kurar.
 import { execSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
 
 const secret = (n) => randomBytes(n).toString('base64url');
 if (!existsSync('.env')) {
@@ -23,4 +23,6 @@ ADMIN_PASSWORD=Ilk-${secret(12)}
 }
 const key = readFileSync('.env', 'utf8').match(/^INTERNAL_API_KEY=.*$/m)[0];
 writeFileSync('frontend/.env.local', key + '\n');
+// Geliştirme adresleri (API yönlendirmesi). Varsa dokunulmaz; git'e girmez.
+if (!existsSync('frontend/.env.development')) copyFileSync('frontend/.env.development.example', 'frontend/.env.development');
 for (const dir of ['backend', 'frontend']) execSync('npm install', { cwd: dir, stdio: 'inherit' });
