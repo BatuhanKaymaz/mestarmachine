@@ -14,7 +14,7 @@ Fiyatsız ürün tanıtım sitesi ve güvenli bir yönetici paneli. Bu belge mim
 | Veritabanı | PostgreSQL 16 |
 | Firma / site adı | MestarMachine |
 | Ürün | Simit üretim hattı: Kestart makinesi, Simit bağlama makinesi, Simit sulama susamlama makinesi |
-| İletişim | 0505 016 61 16 (WhatsApp), mustafaerenyildiz61@gmail.com |
+| İletişim | xxxxxxx (WhatsApp), xxxxxxx |
 | Sunucu | Oracle Cloud Always Free (ARM Ampere, Ubuntu) |
 | Çalıştırma | Docker Compose |
 | Reverse proxy | Caddy (otomatik HTTPS) |
